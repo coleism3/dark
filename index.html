@@ -59,8 +59,8 @@
         border: 1px solid var(--line);
         -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
         transition: transform .08s ease, background-color .15s ease, border-color .15s ease; }
-  a.t::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0;
-                background: var(--c); box-shadow: 0 0 10px var(--c); opacity: .9; }
+  a.t::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+                background: var(--c); box-shadow: 0 0 12px var(--c); opacity: .9; }
   a.t:active { background-color: var(--panel2); border-color: color-mix(in srgb, var(--c) 40%, transparent); transform: scale(.975); }
   a.t b { display: block; font-size: 14px; font-weight: 500; }
   a.t i { display: block; margin-top: 3px; font: normal 10.5px var(--mono); color: var(--dim);
@@ -80,6 +80,28 @@
   details ul { padding-left: 18px; margin: 8px 0 0; }
   code { font: 12px var(--mono); color: var(--text); }
   .hide { display: none !important; }
+
+  /* downloads */
+  .dl { display: flex; flex-direction: column; gap: 7px; }
+  .row { position: relative; display: flex; align-items: center; gap: 12px; padding: 11px 12px 11px 15px;
+         border-radius: 12px; overflow: hidden; border: 1px solid var(--line);
+         background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0)), var(--panel);
+         -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--c); box-shadow: 0 0 12px var(--c); }
+  .row .info { flex: 1; min-width: 0; }
+  .row b { font-size: 14px; font-weight: 600; }
+  .row .ver { margin-left: 6px; font: 11px var(--mono); color: var(--dim); }
+  .row p { margin: 3px 0 0; font-size: 12px; color: var(--muted); line-height: 1.35; }
+  .row .src { display: inline-block; margin-top: 4px; font: 10.5px var(--mono); color: var(--dim); text-decoration: none; }
+  .row .src:active { color: var(--muted); }
+  .get { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
+         min-width: 64px; height: 44px; padding: 0 10px; border-radius: 10px; text-decoration: none;
+         background: rgba(96,165,250,.16); background: color-mix(in srgb, var(--c) 18%, transparent);
+         border: 1px solid rgba(255,255,255,.08); color: var(--text); touch-action: manipulation; }
+  .get:active { transform: scale(.96); }
+  .get span { font: 600 12px var(--mono); }
+  .get small { font: 10px var(--mono); color: var(--muted); margin-top: 1px; }
+  h3 { margin: 14px 4px 7px; font: 500 11px var(--mono); color: var(--dim); letter-spacing: .06em; }
 </style>
 </head>
 <body>
@@ -96,6 +118,12 @@
   <input id="filter" type="search" placeholder="filter…" autocomplete="off" autocapitalize="off" spellcheck="false">
 
   <div id="sections"></div>
+
+  <section id="downloads" class="hide" style="--c:#38bdf8">
+    <h2>APK downloads</h2>
+    <div id="dl"></div>
+    <p class="note" id="dlnote"></p>
+  </section>
 
   <section id="play">
     <h2 style="--c:#64748b">Open by package (Play Store)</h2>
@@ -234,7 +262,46 @@ document.getElementById("filter").addEventListener("input", e => {
     });
     sec.classList.toggle("hide", !any);
   });
+  document.querySelectorAll("#dl .row").forEach(r => r.classList.toggle("hide", !!q && !r.dataset.k.includes(q)));
+  document.querySelectorAll("#dl h3").forEach(h => {
+    const l = h.nextElementSibling; h.classList.toggle("hide", ![...l.children].some(r => !r.classList.contains("hide")));
+  });
 });
+
+// APK mirror: manifest.json is written weekly by .github/workflows/mirror-apks.yml
+const CAT_COLORS = { "Debloat & control": "#f87171", "Inspect & debug": "#fbbf24", "Tools": "#34d399", "Launchers & stores": "#a78bfa" };
+fetch("manifest.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(m => {
+  if (!m || !m.apps?.length) return;
+  const box = document.getElementById("dl");
+  let cat = null, list = null;
+  for (const a of m.apps) {
+    if (a.cat !== cat) {
+      cat = a.cat;
+      const h = document.createElement("h3"); h.textContent = cat; box.appendChild(h);
+      list = document.createElement("div"); list.className = "dl"; box.appendChild(list);
+    }
+    const row = document.createElement("div");
+    row.className = "row"; row.style.setProperty("--c", CAT_COLORS[cat] || "#38bdf8");
+    row.dataset.k = (a.name + " " + a.desc + " " + cat + " apk download").toLowerCase();
+    row.innerHTML = `<div class="info"><b></b><span class="ver"></span><p></p><a class="src" target="_blank" rel="noopener"></a></div>
+                     <a class="get"><span>.apk</span><small></small></a>`;
+    row.querySelector("b").textContent = a.name;
+    row.querySelector(".ver").textContent = a.version;
+    row.querySelector("p").textContent = a.desc;
+    const src = row.querySelector(".src");
+    src.href = a.source; src.textContent = a.repo + " · " + a.license;
+    const get = row.querySelector(".get");
+    get.href = m.release + a.file;
+    get.setAttribute("download", `${a.id}-${a.version}.apk`);
+    get.querySelector("small").textContent = (a.size / 1048576).toFixed(1) + " MB";
+    get.title = "sha256 " + a.sha256;
+    list.appendChild(row);
+  }
+  document.getElementById("dlnote").textContent =
+    `Unmodified APKs from each project's own GitHub releases, re-checked weekly (last: ${m.checked}). ` +
+    `Android will ask you to allow installs from your browser the first time. Tap the repo name for source code.`;
+  document.getElementById("downloads").classList.remove("hide");
+}).catch(() => {});
 
 document.getElementById("pkgform").addEventListener("submit", e => {
   e.preventDefault();
