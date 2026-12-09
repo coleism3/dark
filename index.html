@@ -1,113 +1,220 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>App Launcher</title>
-  <style>
-    :root {
-      --bg: #121212;
-      --card-bg: #1e1e1e;
-      --text: #ffffff;
-      --settings: #374151;
-      --smartswitch: #0284c7;
-      --olauncher: #ea580c;
-      --chrome: #d97706;
-      --assistant: #4f46e5;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d11">
+<title>dark</title>
+<style>
+  :root {
+    --bg: #0b0d11; --panel: #12151b; --panel2: #171b23; --line: #222834;
+    --text: #e6e9ef; --muted: #7d8696; --dim: #565e6c;
+    --mono: ui-monospace, "Roboto Mono", "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body { font-family: Roboto, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+         padding: max(18px, env(safe-area-inset-top)) 12px 48px; }
+  .wrap { max-width: 560px; margin: 0 auto; }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+  header { display: flex; justify-content: space-between; align-items: baseline; margin: 2px 4px 12px; }
+  h1 { margin: 0; font: 600 18px var(--mono); letter-spacing: .02em; }
+  h1 span { color: var(--dim); }
+  #meta { font: 12px var(--mono); color: var(--dim); text-align: right; }
 
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      margin: 0;
-      padding: 24px 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
+  #filter { width: 100%; height: 42px; padding: 0 12px; margin-bottom: 6px;
+            background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+            color: var(--text); font: 15px var(--mono); outline: none; }
+  #filter:focus { border-color: #3b4658; }
 
-    h1 {
-      font-size: 20px;
-      font-weight: 600;
-      margin-bottom: 20px;
-      color: #9ca3af;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
+  section { margin-top: 18px; }
+  h2 { display: flex; align-items: center; gap: 8px; margin: 0 4px 8px;
+       font: 600 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .12em; }
+  h2::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 12px;
-      width: 100%;
-      max-width: 500px;
-    }
+  a.t { display: block; padding: 11px 12px 10px; border-radius: 10px; text-decoration: none; color: var(--text);
+        background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--c);
+        touch-action: manipulation; min-width: 0; }
+  a.t:active { background: var(--panel2); transform: scale(.98); }
+  a.t b { display: block; font-size: 14px; font-weight: 500; }
+  a.t i { display: block; margin-top: 3px; font: normal 10.5px var(--mono); color: var(--dim);
+          overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  a.t.wide { grid-column: span 2; }
 
-    .app-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 56px;
-      padding: 12px 16px;
-      border-radius: 10px;
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 15px;
-      font-weight: 600;
-      text-align: center;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
-      touch-action: manipulation;
-      transition: filter 0.15s ease, transform 0.1s ease;
-    }
+  .note { margin: 6px 4px 0; font-size: 12px; color: var(--dim); line-height: 1.45; }
+  .pkg { display: flex; gap: 6px; }
+  .pkg input { flex: 1; min-width: 0; height: 42px; padding: 0 12px; background: var(--panel);
+               border: 1px solid var(--line); border-radius: 10px; color: var(--text); font: 14px var(--mono); outline: none; }
+  .pkg button { height: 42px; padding: 0 16px; border: 1px solid var(--line); border-radius: 10px;
+                background: var(--panel2); color: var(--text); font: 600 13px var(--mono); }
 
-    .app-btn:active {
-      transform: scale(0.97);
-      filter: brightness(0.85);
-    }
-
-    .settings { background-color: var(--settings); }
-    .smartswitch { background-color: var(--smartswitch); }
-    .olauncher { background-color: var(--olauncher); }
-    .chrome { background-color: var(--chrome); }
-    .assistant { background-color: var(--assistant); }
-  </style>
+  details { margin-top: 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  summary { color: var(--muted); font: 12px var(--mono); cursor: pointer; }
+  details p, details li { color: var(--muted); font-size: 13px; line-height: 1.5; }
+  details ul { padding-left: 18px; margin: 8px 0 0; }
+  code { font: 12px var(--mono); color: var(--text); }
+  .hide { display: none !important; }
+</style>
 </head>
 <body>
+<div class="wrap">
+  <header>
+    <h1>dark<span>/</span>launch</h1>
+    <div id="meta"></div>
+  </header>
 
-  <h1>Quick Apps</h1>
+  <input id="filter" type="search" placeholder="filter…" autocomplete="off" autocapitalize="off" spellcheck="false">
 
-  <div class="grid">
-    <!-- Android System Settings -->
-    <a class="app-btn settings" href="intent:#Intent;action=android.settings.SETTINGS;end">
-      Settings
-    </a>
+  <div id="sections"></div>
 
-    <!-- Samsung Smart Switch -->
-    <a class="app-btn smartswitch" href="intent://com.sec.android.easyMover/#Intent;scheme=android-app;end">
-      Smart Switch
-    </a>
+  <section id="play">
+    <h2 style="--c:#64748b">Open by package (Play Store)</h2>
+    <form class="pkg" id="pkgform">
+      <input id="pkg" placeholder="com.android.example" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button type="submit">open</button>
+    </form>
+    <p class="note">Opens the app's Play Store page. If it's installed, tap <b>Open</b> there. Use this for apps Chrome won't launch directly.</p>
+  </section>
 
-    <!-- OLauncher -->
-    <a class="app-btn olauncher" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=app.olauncher;end">
-      OLauncher
-    </a>
+  <details>
+    <summary>notes / what's blocked</summary>
+    <ul>
+      <li>Every button was tap-tested on Android 13 in Chrome 109. A few (Bluetooth, Sound, VPN, Battery optimization) sometimes need a second tap.</li>
+      <li>Chrome blocks these from web pages: Developer options, Default apps, app notifications, Do Not Disturb, overlay / unknown-sources / all-files permissions, hotspot, quick panels, the System UI tuner, the Testing activity, Camera, Clock, Calculator, Contacts, Downloads and the hidden Files app.</li>
+      <li>Developer options: open <b>About phone</b> and tap <b>Build number</b> 7 times, then find it under System.</li>
+      <li>Dialer codes are filled in but don't run on their own. Delete the last character and type it again to trigger the code.</li>
+      <li>Samsung One UI and other versions of Chrome weren't tested and may behave differently. Use Chrome or Samsung Internet. Firefox and in-app browsers may block these links.</li>
+    </ul>
+  </details>
+</div>
 
-    <!-- Google Chrome -->
-    <a class="app-btn chrome" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.android.chrome;end">
-      Chrome
-    </a>
+<script>
+const S = "android.settings.";
+const act = a => `intent:#Intent;action=${a.includes(".") ? a : S + a};end`;
+const tel = code => "tel:" + code.replace(/#/g, "%23");
 
-    <!-- Google Assistant -->
-    <a class="app-btn assistant" href="intent://com.google.android.googlequicksearchbox/#Intent;scheme=android-app;end">
-      Assistant
-    </a>
-  </div>
+// [label, href, subtitle]
+const SECTIONS = [
+  ["System", "#60a5fa", [
+    ["Settings", act("SETTINGS"), "SETTINGS"],
+    ["About phone", act("DEVICE_INFO_SETTINGS"), "DEVICE_INFO_SETTINGS"],
+    ["Storage", act("INTERNAL_STORAGE_SETTINGS"), "INTERNAL_STORAGE"],
+    ["Battery saver", act("BATTERY_SAVER_SETTINGS"), "BATTERY_SAVER"],
+    ["Battery optimization", act("IGNORE_BATTERY_OPTIMIZATION_SETTINGS"), "IGNORE_BATTERY_OPT"],
+    ["Display", act("DISPLAY_SETTINGS"), "DISPLAY_SETTINGS"],
+    ["Sound", act("SOUND_SETTINGS"), "SOUND_SETTINGS"],
+    ["Date & time", act("DATE_SETTINGS"), "DATE_SETTINGS"],
+    ["Screen saver", act("DREAM_SETTINGS"), "DREAM_SETTINGS"],
+    ["Printing", act("ACTION_PRINT_SETTINGS"), "PRINT_SETTINGS"],
+  ]],
+  ["Network", "#34d399", [
+    ["Wi-Fi", act("WIFI_SETTINGS"), "WIFI_SETTINGS"],
+    ["Wi-Fi preferences", act("WIFI_IP_SETTINGS"), "WIFI_IP_SETTINGS"],
+    ["Network & internet", act("WIRELESS_SETTINGS"), "WIRELESS_SETTINGS"],
+    ["Mobile network", act("DATA_ROAMING_SETTINGS"), "DATA_ROAMING"],
+    ["Data usage", act("DATA_USAGE_SETTINGS"), "DATA_USAGE"],
+    ["VPN", act("VPN_SETTINGS"), "VPN_SETTINGS"],
+    ["Bluetooth", act("BLUETOOTH_SETTINGS"), "BLUETOOTH_SETTINGS"],
+    ["Connection prefs / NFC", act("NFC_SETTINGS"), "NFC_SETTINGS"],
+    ["Cast", act("CAST_SETTINGS"), "CAST_SETTINGS"],
+  ]],
+  ["Security & privacy", "#f87171", [
+    ["Security", act("SECURITY_SETTINGS"), "SECURITY_SETTINGS"],
+    ["Privacy", act("PRIVACY_SETTINGS"), "PRIVACY_SETTINGS"],
+    ["Screen lock type", act("BIOMETRIC_ENROLL"), "BIOMETRIC_ENROLL"],
+    ["Location", act("LOCATION_SOURCE_SETTINGS"), "LOCATION_SOURCE"],
+    ["Accounts", act("SYNC_SETTINGS"), "SYNC_SETTINGS"],
+    ["Add account", act("ADD_ACCOUNT_SETTINGS"), "ADD_ACCOUNT"],
+  ]],
+  ["Apps & special access", "#fbbf24", [
+    ["All apps", act("MANAGE_ALL_APPLICATIONS_SETTINGS"), "MANAGE_ALL_APPLICATIONS"],
+    ["Usage access", act("USAGE_ACCESS_SETTINGS"), "USAGE_ACCESS"],
+    ["Modify system settings", act("action.MANAGE_WRITE_SETTINGS"), "MANAGE_WRITE_SETTINGS"],
+    ["Notification assistant", act("NOTIFICATION_ASSISTANT_SETTINGS"), "NOTIFICATION_ASSISTANT"],
+    ["Default assistant", act("VOICE_INPUT_SETTINGS"), "VOICE_INPUT_SETTINGS"],
+  ]],
+  ["Input & accessibility", "#a78bfa", [
+    ["Languages", act("LOCALE_SETTINGS"), "LOCALE_SETTINGS"],
+    ["Keyboards", act("INPUT_METHOD_SETTINGS"), "INPUT_METHOD"],
+    ["Accessibility", act("ACCESSIBILITY_SETTINGS"), "ACCESSIBILITY"],
+    ["Captions", act("CAPTIONING_SETTINGS"), "CAPTIONING"],
+  ]],
+  ["Built-in apps", "#22d3ee", [
+    ["Phone", "tel:", "tel:"],
+    ["Messages", "sms:", "sms:"],
+    ["Email", "mailto:", "mailto:"],
+    ["Maps", "geo:0,0?q=", "geo:"],
+    ["Assistant", act("android.intent.action.ASSIST"), "ACTION_ASSIST"],
+    ["Play Store", "market://search?q=&c=apps", "market://"],
+  ]],
+  ["Dialer codes", "#f472b6", [
+    ["Testing / radio info", tel("*#*#4636#*#*"), "*#*#4636#*#*"],
+    ["IMEI", tel("*#06#"), "*#06#"],
+    ["FCM diagnostics", tel("*#*#426#*#*"), "*#*#426#*#*  (Play services)"],
+    ["Samsung: hardware test", tel("*#0*#"), "*#0*#"],
+    ["Samsung: battery status", tel("*#0228#"), "*#0228#"],
+    ["Samsung: firmware info", tel("*#1234#"), "*#1234#"],
+    ["Samsung: SysDump", tel("*#9900#"), "*#9900#"],
+    ["Samsung: service mode", tel("*#0011#"), "*#0011#"],
+  ]],
+  ["Via Play Store", "#64748b", [
+    ["Smart Switch", "market://details?id=com.sec.android.easyMover", "com.sec.android.easyMover"],
+    ["OLauncher", "market://details?id=app.olauncher", "app.olauncher"],
+    ["Files by Google", "market://details?id=com.google.android.apps.nbu.files", "…apps.nbu.files"],
+    ["Calculator", "market://details?id=com.google.android.calculator", "…android.calculator"],
+    ["Clock", "market://details?id=com.google.android.deskclock", "…android.deskclock"],
+    ["Contacts", "market://details?id=com.google.android.contacts", "…android.contacts"],
+    ["Chrome", "market://details?id=com.android.chrome", "com.android.chrome"],
+    ["Google", "market://details?id=com.google.android.googlequicksearchbox", "…googlequicksearchbox"],
+  ]],
+];
 
+const root = document.getElementById("sections");
+for (const [title, color, items] of SECTIONS) {
+  const sec = document.createElement("section");
+  sec.style.setProperty("--c", color);
+  sec.innerHTML = `<h2></h2><div class="grid"></div>`;
+  sec.querySelector("h2").textContent = title;
+  const grid = sec.querySelector(".grid");
+  for (const [label, href, sub] of items) {
+    const a = document.createElement("a");
+    a.className = "t"; a.href = href;
+    a.innerHTML = "<b></b><i></i>";
+    a.querySelector("b").textContent = label;
+    a.querySelector("i").textContent = sub;
+    a.dataset.k = (label + " " + sub + " " + title).toLowerCase();
+    grid.appendChild(a);
+  }
+  if (title === "Dialer codes") {
+    const n = document.createElement("p");
+    n.className = "note";
+    n.textContent = "Opens the dialer with the code filled in. Delete the last character and retype it to run the code.";
+    sec.appendChild(n);
+  }
+  root.appendChild(sec);
+}
+
+document.getElementById("filter").addEventListener("input", e => {
+  const q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll("#sections section").forEach(sec => {
+    let any = false;
+    sec.querySelectorAll("a.t").forEach(a => {
+      const m = !q || a.dataset.k.includes(q);
+      a.classList.toggle("hide", !m); any ||= m;
+    });
+    sec.classList.toggle("hide", !any);
+  });
+});
+
+document.getElementById("pkgform").addEventListener("submit", e => {
+  e.preventDefault();
+  const p = document.getElementById("pkg").value.trim();
+  if (/^[A-Za-z][\w]*(\.[A-Za-z][\w]*)+$/.test(p)) location.href = "market://details?id=" + p;
+});
+
+const m = navigator.userAgent.match(/Android ([\d.]+)/), c = navigator.userAgent.match(/Chrome\/(\d+)/);
+document.getElementById("meta").textContent = (m ? "android " + m[1] : "not android") + (c ? " · chrome " + c[1] : "");
+</script>
 </body>
 </html>
