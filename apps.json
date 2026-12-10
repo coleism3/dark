@@ -1,0 +1,21 @@
+[
+  {"id":"shizuku","name":"Shizuku","cat":"Debloat & control","desc":"Lets apps use ADB-level APIs without root. Needed by Canta and others.","repo":"RikkaApps/Shizuku","asset":"\\.apk$","license":"Apache-2.0"},
+  {"id":"canta","name":"Canta","cat":"Debloat & control","desc":"Uninstall system apps / bloatware without root (via Shizuku).","repo":"samolego/Canta","asset":"\\.apk$","license":"LGPL-3.0"},
+  {"id":"hail","name":"Hail","cat":"Debloat & control","desc":"Freeze, hide or suspend apps instead of removing them.","repo":"aistra0528/Hail","asset":"\\.apk$","license":"GPL-3.0"},
+
+  {"id":"appmanager","name":"App Manager","cat":"Inspect & debug","desc":"Full app inspector: components, permissions, trackers, launch any activity.","repo":"MuntashirAkon/AppManager","asset":"\\.apk$","license":"GPL-3.0-or-later"},
+  {"id":"activitylauncher","name":"Activity Launcher","cat":"Inspect & debug","desc":"Lists and launches hidden activities, including the ones Chrome blocks.","repo":"butzist/ActivityLauncher","asset":"oss-noads.*\\.apk$","license":"ISC"},
+  {"id":"inure","name":"Inure","cat":"Inspect & debug","desc":"App manager / analyzer with a clean UI. Lists, manifests, trackers.","repo":"Hamza417/Inure","asset":"github-release\\.apk$","license":"GPL-3.0"},
+  {"id":"libchecker","name":"LibChecker","cat":"Inspect & debug","desc":"Shows libraries, ABIs and SDK targets of installed apps.","repo":"LibChecker/LibChecker","asset":"foss-release\\.apk$","license":"Apache-2.0"},
+  {"id":"logfox","name":"LogFox","cat":"Inspect & debug","desc":"On-device logcat reader and crash collector.","repo":"F0x1d/LogFox","asset":"\\.apk$","license":"GPL-3.0"},
+  {"id":"pcapdroid","name":"PCAPdroid","cat":"Inspect & debug","desc":"Capture and inspect network traffic per app, no root.","repo":"emanuele-f/PCAPdroid","asset":"\\.apk$","license":"GPL-3.0"},
+  {"id":"systemuituner","name":"SystemUI Tuner","cat":"Inspect & debug","desc":"Exposes hidden SystemUI and settings toggles.","repo":"zacharee/Tweaker","asset":"\\.apk$","license":"MIT"},
+
+  {"id":"materialfiles","name":"Material Files","cat":"Tools","desc":"Open-source file manager with root, SMB, FTP and archive support.","repo":"zhanghai/MaterialFiles","asset":"universal\\.apk$","license":"GPL-3.0"},
+  {"id":"termux","name":"Termux","cat":"Tools","desc":"Linux terminal environment (arm64 build).","repo":"termux/termux-app","asset":"arm64-v8a\\.apk$","license":"GPL-3.0"},
+  {"id":"netguard","name":"NetGuard","cat":"Tools","desc":"No-root per-app firewall.","repo":"M66B/NetGuard","asset":"\\.apk$","license":"GPL-3.0"},
+
+  {"id":"lawnchair","name":"Lawnchair","cat":"Launchers & stores","desc":"Pixel-style launcher. Latest numbered beta, not nightly.","repo":"LawnchairLauncher/lawnchair","asset":"\\.apk$","tag":"^v\\d","prerelease":true,"license":"GPL-3.0"},
+  {"id":"obtainium","name":"Obtainium","cat":"Launchers & stores","desc":"Installs and updates apps straight from their GitHub releases (arm64).","repo":"ImranR98/Obtainium","asset":"^app-arm64-v8a-release\\.apk$","license":"GPL-3.0"},
+  {"id":"droidify","name":"Droid-ify","cat":"Launchers & stores","desc":"Fast F-Droid client.","repo":"Droid-ify/client","asset":"\\.apk$","license":"GPL-3.0"}
+]

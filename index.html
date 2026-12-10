@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d11">
+<title>dark</title>
+<style>
+  :root {
+    --bg: #0a0e1c; --panel: rgba(22, 29, 52, .72); --panel2: rgba(34, 44, 76, .85); --line: rgba(120, 140, 200, .14);
+    --text: #e7ebf5; --muted: #8b95b0; --dim: #5d6782;
+    --mono: ui-monospace, "Roboto Mono", "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { background: var(--bg); }
+  body { margin: 0; color: var(--text); min-height: 100vh;
+         font-family: Roboto, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+         padding: max(10px, env(safe-area-inset-top)) 12px 48px;
+         background:
+           radial-gradient(120% 60% at 50% -10%, #1d2a55 0%, rgba(29,42,85,0) 60%),
+           radial-gradient(80% 50% at 100% 100%, #141c3a 0%, rgba(20,28,58,0) 70%),
+           var(--bg);
+         background-attachment: fixed; }
+  .wrap { max-width: 560px; margin: 0 auto; }
+
+  header.hero { position: relative; display: flex; flex-direction: column; align-items: center;
+                padding: 18px 0 14px; }
+  .sprite { width: 225px; height: auto; image-rendering: pixelated; image-rendering: crisp-edges;
+            filter: drop-shadow(0 6px 14px rgba(0,0,0,.55)); animation: breathe 3.2s ease-in-out infinite;
+            transform-origin: 50% 100%; }
+  @keyframes breathe { 50% { transform: translateY(-2px) scaleY(1.015); } }
+  .shadow { width: 170px; height: 10px; margin-top: -8px; border-radius: 50%;
+            background: radial-gradient(closest-side, rgba(0,0,0,.55), rgba(0,0,0,0)); }
+  @media (prefers-reduced-motion: reduce) { .sprite { animation: none; } }
+  .title { display: flex; align-items: baseline; justify-content: space-between; width: 100%; margin: 12px 4px 0; padding: 0 4px; }
+  h1 { margin: 0; font: 700 20px var(--mono); letter-spacing: .03em; }
+  h1 span { color: var(--dim); font-weight: 400; }
+  #meta { font: 11px var(--mono); color: var(--dim); text-align: right; }
+
+  #filter { width: 100%; height: 44px; padding: 0 14px 0 38px; margin-bottom: 4px;
+            background: var(--panel) no-repeat 13px 50% / 15px
+              url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d6782' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+            border: 1px solid var(--line); border-radius: 12px;
+            color: var(--text); font: 15px var(--mono); outline: none;
+            -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  #filter:focus { border-color: rgba(120,160,255,.45); box-shadow: 0 0 0 3px rgba(90,130,255,.12); }
+
+  section { margin-top: 20px; }
+  h2 { display: flex; align-items: center; gap: 8px; margin: 0 4px 9px;
+       font: 600 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .14em; }
+  h2::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--c);
+               box-shadow: 0 0 8px var(--c); }
+  h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+
+  a.t { position: relative; display: block; padding: 11px 12px 10px 14px; border-radius: 12px; overflow: hidden;
+        text-decoration: none; color: var(--text); min-width: 0; touch-action: manipulation;
+        background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0)), var(--panel);
+        border: 1px solid var(--line);
+        -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+        transition: transform .08s ease, background-color .15s ease, border-color .15s ease; }
+  a.t::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+                background: var(--c); box-shadow: 0 0 12px var(--c); opacity: .9; }
+  a.t:active { background-color: var(--panel2); border-color: color-mix(in srgb, var(--c) 40%, transparent); transform: scale(.975); }
+  a.t b { display: block; font-size: 14px; font-weight: 500; }
+  a.t i { display: block; margin-top: 3px; font: normal 10.5px var(--mono); color: var(--dim);
+          overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  a.t.wide { grid-column: span 2; }
+
+  .note { margin: 6px 4px 0; font-size: 12px; color: var(--dim); line-height: 1.45; }
+  .pkg { display: flex; gap: 6px; }
+  .pkg input { flex: 1; min-width: 0; height: 42px; padding: 0 12px; background: var(--panel);
+               border: 1px solid var(--line); border-radius: 10px; color: var(--text); font: 14px var(--mono); outline: none; }
+  .pkg button { height: 42px; padding: 0 16px; border: 1px solid var(--line); border-radius: 10px;
+                background: var(--panel2); color: var(--text); font: 600 13px var(--mono); }
+
+  details { margin-top: 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  summary { color: var(--muted); font: 12px var(--mono); cursor: pointer; }
+  details p, details li { color: var(--muted); font-size: 13px; line-height: 1.5; }
+  details ul { padding-left: 18px; margin: 8px 0 0; }
+  code { font: 12px var(--mono); color: var(--text); }
+  .hide { display: none !important; }
+
+  /* downloads */
+  .dl { display: flex; flex-direction: column; gap: 7px; }
+  .row { position: relative; display: flex; align-items: center; gap: 12px; padding: 11px 12px 11px 15px;
+         border-radius: 12px; overflow: hidden; border: 1px solid var(--line);
+         background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0)), var(--panel);
+         -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--c); box-shadow: 0 0 12px var(--c); }
+  .row .info { flex: 1; min-width: 0; }
+  .row b { font-size: 14px; font-weight: 600; }
+  .row .ver { margin-left: 6px; font: 11px var(--mono); color: var(--dim); }
+  .row p { margin: 3px 0 0; font-size: 12px; color: var(--muted); line-height: 1.35; }
+  .row .src { display: inline-block; margin-top: 4px; font: 10.5px var(--mono); color: var(--dim); text-decoration: none; }
+  .row .src:active { color: var(--muted); }
+  .get { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
+         min-width: 64px; height: 44px; padding: 0 10px; border-radius: 10px; text-decoration: none;
+         background: rgba(96,165,250,.16); background: color-mix(in srgb, var(--c) 18%, transparent);
+         border: 1px solid rgba(255,255,255,.08); color: var(--text); touch-action: manipulation; }
+  .get:active { transform: scale(.96); }
+  .get span { font: 600 12px var(--mono); }
+  .get small { font: 10px var(--mono); color: var(--muted); margin-top: 1px; }
+  h3 { margin: 14px 4px 7px; font: 500 11px var(--mono); color: var(--dim); letter-spacing: .06em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <img class="sprite" src="creature.png" width="225" height="135" alt="">
+    <div class="shadow"></div>
+    <div class="title">
+      <h1>dark<span>/</span>launch</h1>
+      <div id="meta"></div>
+    </div>
+  </header>
+
+  <input id="filter" type="search" placeholder="filter…" autocomplete="off" autocapitalize="off" spellcheck="false">
+
+  <div id="sections"></div>
+
+  <section id="downloads" class="hide" style="--c:#38bdf8">
+    <h2>APK downloads</h2>
+    <div id="dl"></div>
+    <p class="note" id="dlnote"></p>
+  </section>
+
+  <section id="play">
+    <h2 style="--c:#64748b">Open by package (Play Store)</h2>
+    <form class="pkg" id="pkgform">
+      <input id="pkg" placeholder="com.android.example" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button type="submit">open</button>
+    </form>
+    <p class="note">Opens the app's Play Store page. If it's installed, tap <b>Open</b> there. Use this for apps Chrome won't launch directly.</p>
+  </section>
+
+  <details>
+    <summary>notes / what's blocked</summary>
+    <ul>
+      <li>Every button was tap-tested on Android 13 in Chrome 109. A few (Bluetooth, Sound, VPN, Battery optimization) sometimes need a second tap.</li>
+      <li>Chrome blocks these from web pages: Developer options, Default apps, app notifications, Do Not Disturb, overlay / unknown-sources / all-files permissions, hotspot, quick panels, the System UI tuner, the Testing activity, Camera, Clock, Calculator, Contacts, Downloads and the hidden Files app.</li>
+      <li>Developer options: open <b>About phone</b> and tap <b>Build number</b> 7 times, then find it under System.</li>
+      <li>Dialer codes are filled in but don't run on their own. Delete the last character and type it again to trigger the code.</li>
+      <li>Samsung One UI and other versions of Chrome weren't tested and may behave differently. Use Chrome or Samsung Internet. Firefox and in-app browsers may block these links.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+const S = "android.settings.";
+const act = a => `intent:#Intent;action=${a.includes(".") ? a : S + a};end`;
+const tel = code => "tel:" + code.replace(/#/g, "%23");
+
+// [label, href, subtitle]
+const SECTIONS = [
+  ["System", "#60a5fa", [
+    ["Settings", act("SETTINGS"), "SETTINGS"],
+    ["About phone", act("DEVICE_INFO_SETTINGS"), "DEVICE_INFO_SETTINGS"],
+    ["Storage", act("INTERNAL_STORAGE_SETTINGS"), "INTERNAL_STORAGE"],
+    ["Battery saver", act("BATTERY_SAVER_SETTINGS"), "BATTERY_SAVER"],
+    ["Battery optimization", act("IGNORE_BATTERY_OPTIMIZATION_SETTINGS"), "IGNORE_BATTERY_OPT"],
+    ["Display", act("DISPLAY_SETTINGS"), "DISPLAY_SETTINGS"],
+    ["Sound", act("SOUND_SETTINGS"), "SOUND_SETTINGS"],
+    ["Date & time", act("DATE_SETTINGS"), "DATE_SETTINGS"],
+    ["Screen saver", act("DREAM_SETTINGS"), "DREAM_SETTINGS"],
+    ["Printing", act("ACTION_PRINT_SETTINGS"), "PRINT_SETTINGS"],
+  ]],
+  ["Network", "#34d399", [
+    ["Wi-Fi", act("WIFI_SETTINGS"), "WIFI_SETTINGS"],
+    ["Wi-Fi preferences", act("WIFI_IP_SETTINGS"), "WIFI_IP_SETTINGS"],
+    ["Network & internet", act("WIRELESS_SETTINGS"), "WIRELESS_SETTINGS"],
+    ["Mobile network", act("DATA_ROAMING_SETTINGS"), "DATA_ROAMING"],
+    ["Data usage", act("DATA_USAGE_SETTINGS"), "DATA_USAGE"],
+    ["VPN", act("VPN_SETTINGS"), "VPN_SETTINGS"],
+    ["Bluetooth", act("BLUETOOTH_SETTINGS"), "BLUETOOTH_SETTINGS"],
+    ["Connection prefs / NFC", act("NFC_SETTINGS"), "NFC_SETTINGS"],
+    ["Cast", act("CAST_SETTINGS"), "CAST_SETTINGS"],
+  ]],
+  ["Security & privacy", "#f87171", [
+    ["Security", act("SECURITY_SETTINGS"), "SECURITY_SETTINGS"],
+    ["Privacy", act("PRIVACY_SETTINGS"), "PRIVACY_SETTINGS"],
+    ["Screen lock type", act("BIOMETRIC_ENROLL"), "BIOMETRIC_ENROLL"],
+    ["Location", act("LOCATION_SOURCE_SETTINGS"), "LOCATION_SOURCE"],
+    ["Accounts", act("SYNC_SETTINGS"), "SYNC_SETTINGS"],
+    ["Add account", act("ADD_ACCOUNT_SETTINGS"), "ADD_ACCOUNT"],
+  ]],
+  ["Apps & special access", "#fbbf24", [
+    ["All apps", act("MANAGE_ALL_APPLICATIONS_SETTINGS"), "MANAGE_ALL_APPLICATIONS"],
+    ["Usage access", act("USAGE_ACCESS_SETTINGS"), "USAGE_ACCESS"],
+    ["Modify system settings", act("action.MANAGE_WRITE_SETTINGS"), "MANAGE_WRITE_SETTINGS"],
+    ["Notification assistant", act("NOTIFICATION_ASSISTANT_SETTINGS"), "NOTIFICATION_ASSISTANT"],
+    ["Default assistant", act("VOICE_INPUT_SETTINGS"), "VOICE_INPUT_SETTINGS"],
+  ]],
+  ["Input & accessibility", "#a78bfa", [
+    ["Languages", act("LOCALE_SETTINGS"), "LOCALE_SETTINGS"],
+    ["Keyboards", act("INPUT_METHOD_SETTINGS"), "INPUT_METHOD"],
+    ["Accessibility", act("ACCESSIBILITY_SETTINGS"), "ACCESSIBILITY"],
+    ["Captions", act("CAPTIONING_SETTINGS"), "CAPTIONING"],
+  ]],
+  ["Built-in apps", "#22d3ee", [
+    ["Phone", "tel:", "tel:"],
+    ["Messages", "sms:", "sms:"],
+    ["Email", "mailto:", "mailto:"],
+    ["Maps", "geo:0,0?q=", "geo:"],
+    ["Assistant", act("android.intent.action.ASSIST"), "ACTION_ASSIST"],
+    ["Play Store", "market://search?q=&c=apps", "market://"],
+  ]],
+  ["Dialer codes", "#f472b6", [
+    ["Testing / radio info", tel("*#*#4636#*#*"), "*#*#4636#*#*"],
+    ["IMEI", tel("*#06#"), "*#06#"],
+    ["FCM diagnostics", tel("*#*#426#*#*"), "*#*#426#*#*  (Play services)"],
+    ["Samsung: hardware test", tel("*#0*#"), "*#0*#"],
+    ["Samsung: battery status", tel("*#0228#"), "*#0228#"],
+    ["Samsung: firmware info", tel("*#1234#"), "*#1234#"],
+    ["Samsung: SysDump", tel("*#9900#"), "*#9900#"],
+    ["Samsung: service mode", tel("*#0011#"), "*#0011#"],
+  ]],
+  ["Via Play Store", "#64748b", [
+    ["Smart Switch", "market://details?id=com.sec.android.easyMover", "com.sec.android.easyMover"],
+    ["Samsung Internet", "market://details?id=com.sec.android.app.sbrowser", "…app.sbrowser"],
+    ["Files by Google", "market://details?id=com.google.android.apps.nbu.files", "…apps.nbu.files"],
+    ["Calculator", "market://details?id=com.google.android.calculator", "…android.calculator"],
+    ["Clock", "market://details?id=com.google.android.deskclock", "…android.deskclock"],
+    ["Contacts", "market://details?id=com.google.android.contacts", "…android.contacts"],
+    ["Chrome", "market://details?id=com.android.chrome", "com.android.chrome"],
+    ["Google", "market://details?id=com.google.android.googlequicksearchbox", "…googlequicksearchbox"],
+  ]],
+];
+
+const root = document.getElementById("sections");
+for (const [title, color, items] of SECTIONS) {
+  const sec = document.createElement("section");
+  sec.style.setProperty("--c", color);
+  sec.innerHTML = `<h2></h2><div class="grid"></div>`;
+  sec.querySelector("h2").textContent = title;
+  const grid = sec.querySelector(".grid");
+  for (const [label, href, sub] of items) {
+    const a = document.createElement("a");
+    a.className = "t"; a.href = href;
+    a.innerHTML = "<b></b><i></i>";
+    a.querySelector("b").textContent = label;
+    a.querySelector("i").textContent = sub;
+    a.dataset.k = (label + " " + sub + " " + title).toLowerCase();
+    grid.appendChild(a);
+  }
+  if (title === "Dialer codes") {
+    const n = document.createElement("p");
+    n.className = "note";
+    n.textContent = "Opens the dialer with the code filled in. Delete the last character and retype it to run the code.";
+    sec.appendChild(n);
+  }
+  root.appendChild(sec);
+}
+
+document.getElementById("filter").addEventListener("input", e => {
+  const q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll("#sections section").forEach(sec => {
+    let any = false;
+    sec.querySelectorAll("a.t").forEach(a => {
+      const m = !q || a.dataset.k.includes(q);
+      a.classList.toggle("hide", !m); any ||= m;
+    });
+    sec.classList.toggle("hide", !any);
+  });
+  document.querySelectorAll("#dl .row").forEach(r => r.classList.toggle("hide", !!q && !r.dataset.k.includes(q)));
+  document.querySelectorAll("#dl h3").forEach(h => {
+    const l = h.nextElementSibling; h.classList.toggle("hide", ![...l.children].some(r => !r.classList.contains("hide")));
+  });
+});
+
+// APK mirror: manifest.json is written weekly by .github/workflows/mirror-apks.yml
+const CAT_COLORS = { "Debloat & control": "#f87171", "Inspect & debug": "#fbbf24", "Tools": "#34d399", "Launchers & stores": "#a78bfa" };
+fetch("manifest.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(m => {
+  if (!m || !m.apps?.length) return;
+  const box = document.getElementById("dl");
+  let cat = null, list = null;
+  for (const a of m.apps) {
+    if (a.cat !== cat) {
+      cat = a.cat;
+      const h = document.createElement("h3"); h.textContent = cat; box.appendChild(h);
+      list = document.createElement("div"); list.className = "dl"; box.appendChild(list);
+    }
+    const row = document.createElement("div");
+    row.className = "row"; row.style.setProperty("--c", CAT_COLORS[cat] || "#38bdf8");
+    row.dataset.k = (a.name + " " + a.desc + " " + cat + " apk download").toLowerCase();
+    row.innerHTML = `<div class="info"><b></b><span class="ver"></span><p></p><a class="src" target="_blank" rel="noopener"></a></div>
+                     <a class="get"><span>.apk</span><small></small></a>`;
+    row.querySelector("b").textContent = a.name;
+    row.querySelector(".ver").textContent = a.version;
+    row.querySelector("p").textContent = a.desc;
+    const src = row.querySelector(".src");
+    src.href = a.source; src.textContent = a.repo + " · " + a.license;
+    const get = row.querySelector(".get");
+    get.href = m.release + a.file;
+    get.setAttribute("download", `${a.id}-${a.version}.apk`);
+    get.querySelector("small").textContent = (a.size / 1048576).toFixed(1) + " MB";
+    get.title = "sha256 " + a.sha256;
+    list.appendChild(row);
+  }
+  document.getElementById("dlnote").textContent =
+    `Unmodified APKs from each project's own GitHub releases (last updated: ${m.checked}). ` +
+    `Android will ask you to allow installs from your browser the first time. Tap the repo name for source code.`;
+  document.getElementById("downloads").classList.remove("hide");
+}).catch(() => {});
+
+document.getElementById("pkgform").addEventListener("submit", e => {
+  e.preventDefault();
+  const p = document.getElementById("pkg").value.trim();
+  if (/^[A-Za-z][\w]*(\.[A-Za-z][\w]*)+$/.test(p)) location.href = "market://details?id=" + p;
+});
+
+const m = navigator.userAgent.match(/Android ([\d.]+)/), c = navigator.userAgent.match(/Chrome\/(\d+)/);
+document.getElementById("meta").textContent = (m ? "android " + m[1] : "not android") + (c ? " · chrome " + c[1] : "");
+</script>
+</body>
+</html>
