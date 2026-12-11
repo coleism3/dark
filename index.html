@@ -26,7 +26,8 @@
   header.hero { position: relative; display: flex; flex-direction: column; align-items: center;
                 padding: 18px 0 14px; }
   .sprite { width: 225px; height: 155px; cursor: pointer; image-rendering: pixelated; image-rendering: crisp-edges;
-            background: url("creature-yawn.png") 0 0 / 1575px 155px no-repeat;
+            background: url("creature-sheet.png") 0 0 / 1575px 155px no-repeat;
+            -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation;
             filter: drop-shadow(0 6px 14px rgba(0,0,0,.55)); animation: breathe 3.2s ease-in-out infinite;
             transform-origin: 50% 100%; }
   @keyframes breathe { 50% { transform: translateY(-2px) scaleY(1.015); } }
@@ -36,11 +37,13 @@
   .critter.jolt { animation: jolt .32s cubic-bezier(.2,.9,.3,1.4); }
   @keyframes jolt { 30% { transform: translateY(-7px); } 60% { transform: translateY(1px); } }
   .sprite.asleep { animation-duration: 5.5s; }
+  .hh { position: absolute; left: 112px; top: 40px; width: 12px; height: 12px; pointer-events: none;
+        opacity: 0; animation: zfloat 1.6s ease-out forwards; }
   .zz { position: absolute; left: 104px; top: 34px; width: 12px; height: 12px; pointer-events: none;
         image-rendering: pixelated; opacity: 0; animation: zfloat 3.4s ease-out forwards; }
   @keyframes zfloat { 0% { opacity: 0; transform: translate(0,0) scale(.7); }
                       20% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--zx), -46px) scale(1.15); } }
-  @media (prefers-reduced-motion: reduce) { .sprite, .critter.jolt { animation: none; } .zz { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .sprite, .critter.jolt { animation: none; } .zz, .hh { display: none; } }
   .title { display: flex; align-items: baseline; justify-content: space-between; width: 100%; margin: 12px 4px 0; padding: 0 4px; }
   h1 { margin: 0; font: 700 20px var(--mono); letter-spacing: .03em; }
   h1 span { color: var(--dim); font-weight: 400; }
@@ -331,15 +334,17 @@ if (m && parseInt(m[1], 10) <= 10) {
     "Apps, dialer codes and Play Store links still work. To reach any Settings screen, install <a href=\"#downloads\">Activity Launcher</a> from the downloads below.";
   w.classList.remove("hide");
 }
-// creature: frames in creature-yawn.png (225px each)
-// 0 idle · 1-3 yawn · 4 half-blink · 5 eyes shut · 6 startled
+// creature: frames in creature-sheet.png (225px each)
+// 0 idle · 1 half-blink · 2 eyes shut · 3 startled
+// 4 happy (pet) · 5-6 tail flick
 (() => {
   const el = document.getElementById("sprite"), box = document.getElementById("critter");
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const show = f => el.style.backgroundPosition = (-225 * f) + "px 0";
-  const YAWN  = [[1,260],[2,260],[3,1500],[2,260],[1,300],[0,0]];
-  const BLINK = [[4,60],[5,110],[4,60],[0,0]];
+  const BLINK = [[1,60],[2,110],[1,60],[0,0]];
+  const TAIL  = [[5,110],[6,170],[5,110],[0,160],[5,110],[6,170],[5,110],[0,0]];
   const SLEEP_AFTER = 30000;
+  const FAST_PX = 500, FAST_MS = 150;   // >500px of scrolling within 150ms counts as aggressive
 
   let state = "idle", timers = [], seqId = 0;
   const clear = () => { timers.forEach(clearTimeout); timers = []; seqId++; };
@@ -350,58 +355,89 @@ if (m && parseInt(m[1], 10) <= 10) {
     later(() => id === seqId && then && then(), t);
   };
 
-  // idle loop: blinks every 3-6s, a yawn every ~3rd-4th time
-  let idleCount = 0;
+  // idle loop: every 3-6s a blink or a tail flick
   const idle = () => {
     state = "idle"; show(0); el.classList.remove("asleep");
     later(() => {
       if (state !== "idle") return;
-      idleCount++;
-      if (idleCount % 4 === 0) { state = "yawn"; play(YAWN, idle); }
-      else play(BLINK, idle);
+      play(Math.random() < .35 ? TAIL : BLINK, idle);
     }, 3000 + Math.random() * 3000);
   };
 
+  // floating pixel sprites (z's while asleep, hearts while petted)
+  const Z_SVG = c => `<svg viewBox="0 0 4 4" width="12" height="12" shape-rendering="crispEdges"><path fill="${c}" d="M0 0h4v1H0zM2 1h1v1H2zM1 2h1v1H1zM0 3h4v1H0z"/></svg>`;
+  const H_SVG = c => `<svg viewBox="0 0 5 4" width="15" height="12" shape-rendering="crispEdges"><path fill="${c}" d="M0 0h2v1H0zM3 0h2v1H3zM0 1h5v1H0zM1 2h3v1H1zM2 3h1v1H2z"/></svg>`;
+  const floaty = (cls, html, life) => {
+    const z = document.createElement("div");
+    z.className = cls; z.innerHTML = html;
+    z.style.setProperty("--zx", (-14 - Math.random() * 14).toFixed(0) + "px");
+    box.appendChild(z); setTimeout(() => z.remove(), life);
+  };
+
   // sleep: eyes shut, slow breathing, floating z's
-  const Z_SVG = (c) => `<svg viewBox="0 0 4 4" width="12" height="12" shape-rendering="crispEdges"><path fill="${c}" d="M0 0h4v1H0zM2 1h1v1H2zM1 2h1v1H1zM0 3h4v1H0z"/></svg>`;
   const zz = () => {
     if (state !== "asleep") return;
-    const z = document.createElement("div");
-    z.className = "zz"; z.innerHTML = Z_SVG(Math.random() < .5 ? "#e58b8f" : "#aebbe0");
-    z.style.setProperty("--zx", (-14 - Math.random() * 14).toFixed(0) + "px");
-    box.appendChild(z); setTimeout(() => z.remove(), 3500);
+    floaty("zz", Z_SVG(Math.random() < .5 ? "#e58b8f" : "#aebbe0"), 3500);
     later(zz, 1400 + Math.random() * 600);
   };
   const sleep = () => {
-    clear(); state = "asleep"; show(5); el.classList.add("asleep"); later(zz, 600);
+    if (state === "pet") return poke();
+    clear(); state = "asleep"; show(2); el.classList.add("asleep"); later(zz, 600);
   };
 
-  // startled: on scroll, or waking up from sleep
+  // startled: aggressive scrolls, or waking up
   let settle;
+  const calm = () => { clearTimeout(settle); settle = setTimeout(() => { state = "idle"; play(BLINK, idle); }, 900); };
   const startle = () => {
     clear(); state = "startled"; el.classList.remove("asleep");
-    show(6);
+    show(3);
     box.classList.remove("jolt"); void box.offsetWidth; box.classList.add("jolt");
-    clearTimeout(settle);
-    settle = setTimeout(() => play(BLINK, idle), 900);
+    calm();
   };
+
+  // petting: press and hold on the creature
+  let holdTimer, petted = false, hearts;
+  const heart = () => {
+    if (state !== "pet") return;
+    floaty("hh", H_SVG(Math.random() < .7 ? "#e58b8f" : "#f4b6b9"), 1700);
+    hearts = setTimeout(heart, 380 + Math.random() * 200);
+  };
+  const petStart = () => { clear(); clearTimeout(settle); state = "pet"; petted = true; el.classList.remove("asleep"); show(4); heart(); };
+  const petEnd = () => {
+    clearTimeout(holdTimer);
+    if (state !== "pet") return;
+    clearTimeout(hearts); state = "idle";
+    later(() => play(BLINK, idle), 350);
+  };
+  el.addEventListener("pointerdown", () => {
+    petted = false;
+    if (state === "asleep" || state === "startled") return;
+    holdTimer = setTimeout(petStart, 450);
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(t => el.addEventListener(t, petEnd));
+  el.addEventListener("contextmenu", e => e.preventDefault());
 
   // activity tracking
   let sleepTimer;
-  const poke = () => { clearTimeout(sleepTimer); sleepTimer = setTimeout(sleep, SLEEP_AFTER); };
+  function poke() { clearTimeout(sleepTimer); sleepTimer = setTimeout(sleep, SLEEP_AFTER); }
+  let lastY = scrollY, hist = [];
   addEventListener("scroll", () => {
     poke();
-    if (state === "startled") { clearTimeout(settle); settle = setTimeout(() => play(BLINK, idle), 900); return; }
-    startle();
+    const now = performance.now(), dy = scrollY - lastY; lastY = scrollY;
+    hist.push([now, Math.abs(dy)]); hist = hist.filter(h => now - h[0] < FAST_MS);
+    const fast = hist.reduce((a, h) => a + h[1], 0) > FAST_PX;
+    if (state === "asleep" || fast) { if (state === "startled") calm(); else startle(); return; }
+    if (state === "startled") calm();
   }, { passive: true });
   addEventListener("keydown", () => { if (state === "asleep") startle(); poke(); });
   addEventListener("pointerdown", poke);
   el.addEventListener("click", () => {
+    if (petted) return;
     if (state === "asleep") return startle();
-    if (state === "idle") { state = "yawn"; play(YAWN, idle); }
+    if (state === "idle") play(BLINK, idle);
   });
 
-  new Image().src = "creature-yawn.png";
+  new Image().src = "creature-sheet.png";
   poke(); idle();
 })();
 </script>
